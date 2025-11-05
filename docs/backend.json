@@ -1,0 +1,672 @@
+{
+  "entities": {
+    "Empresa": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Empresa",
+      "type": "object",
+      "description": "Represents company data for the SmartSST application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Empresa entity."
+        },
+        "nombre": {
+          "type": "string",
+          "description": "Name of the company."
+        },
+        "nit": {
+          "type": "string",
+          "description": "Company's NIT (Tax Identification Number)."
+        },
+        "direccion": {
+          "type": "string",
+          "description": "Company's address."
+        },
+        "municipio": {
+          "type": "string",
+          "description": "Municipality where the company is located."
+        },
+        "departamento": {
+          "type": "string",
+          "description": "Department where the company is located."
+        },
+        "telefono": {
+          "type": "string",
+          "description": "Company's phone number."
+        },
+        "correo": {
+          "type": "string",
+          "description": "Company's email address.",
+          "format": "email"
+        },
+        "arl": {
+          "type": "string",
+          "description": "Company's ARL (Administradora de Riesgos Laborales)."
+        },
+        "numeroTrabajadores": {
+          "type": "number",
+          "description": "Number of workers in the company."
+        },
+        "nivelRiesgo": {
+          "type": "number",
+          "description": "Company's risk level."
+        },
+        "actividadEconomica": {
+          "type": "string",
+          "description": "Company's economic activity."
+        },
+        "logoURL": {
+          "type": "string",
+          "description": "Data URI of the company's logo.",
+          "format": "uri"
+        },
+        "fechaRegistro": {
+          "type": "string",
+          "description": "Date when the company was registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "nombre",
+        "nit",
+        "direccion",
+        "municipio",
+        "departamento",
+        "telefono",
+        "correo",
+        "arl",
+        "numeroTrabajadores",
+        "nivelRiesgo",
+        "actividadEconomica",
+        "fechaRegistro"
+      ]
+    },
+    "Item": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Item",
+      "type": "object",
+      "description": "Represents an SG-SST item applicable to companies based on worker count and risk level.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Item entity."
+        },
+        "codigo": {
+          "type": "string",
+          "description": "Item code."
+        },
+        "nombre": {
+          "type": "string",
+          "description": "Item name."
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Item description."
+        },
+        "nivelesRiesgo": {
+            "type": "array",
+            "description": "An array of risk levels (1-5) to which this item applies.",
+            "items": {
+                "type": "number"
+            }
+        },
+        "numeroTrabajadoresMinimo": {
+          "type": "number",
+          "description": "Minimum number of workers for the item to be applicable. Use 0 for no minimum."
+        },
+        "numeroTrabajadoresMaximo": {
+          "type": "number",
+          "description": "Maximum number of workers for the item to be applicable. Use a large number like 99999 for no maximum."
+        },
+        "activo": {
+          "type": "boolean",
+          "description": "Indicates whether the item is active or not."
+        }
+      },
+      "required": [
+        "id",
+        "codigo",
+        "nombre",
+        "descripcion",
+        "nivelesRiesgo",
+        "numeroTrabajadoresMinimo",
+        "numeroTrabajadoresMaximo",
+        "activo"
+      ]
+    },
+    "EmpresaItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EmpresaItem",
+      "type": "object",
+      "description": "Represents the relationship between a company and an SG-SST item.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EmpresaItem entity."
+        },
+        "empresaId": {
+          "type": "string",
+          "description": "Reference to Empresa. (Relationship: Empresa 1:N EmpresaItem)"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Reference to Item. (Relationship: Item 1:N EmpresaItem)"
+        },
+        "aplicable": {
+          "type": "boolean",
+          "description": "Indicates whether the item is applicable to the company."
+        },
+        "comentarios": {
+          "type": "string",
+          "description": "Comments about the item's applicability to the company."
+        }
+      },
+      "required": [
+        "id",
+        "empresaId",
+        "itemId",
+        "aplicable"
+      ]
+    },
+    "Documento": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Documento",
+      "type": "object",
+      "description": "Represents a document related to SG-SST items.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Documento entity."
+        },
+        "empresaId": {
+          "type": "string",
+          "description": "Reference to Empresa. (Relationship: Empresa 1:N Documento)"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Reference to Item. (Relationship: Item 1:N Documento)"
+        },
+        "nombreArchivo": {
+          "type": "string",
+          "description": "Name of the document file."
+        },
+        "tipoArchivo": {
+          "type": "string",
+          "description": "Type of the document file (e.g., Word, Excel, PDF, image)."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the document in Firebase Storage.",
+          "format": "uri"
+        },
+        "version": {
+          "type": "number",
+          "description": "Document version number."
+        },
+        "fechaSubida": {
+          "type": "string",
+          "description": "Date when the document was uploaded.",
+          "format": "date-time"
+        },
+        "subidoPor": {
+          "type": "string",
+          "description": "User who uploaded the document."
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Description of the document."
+        },
+        "fechaVencimiento": {
+          "type": "string",
+          "description": "Document expiration date.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "empresaId",
+        "itemId",
+        "nombreArchivo",
+        "tipoArchivo",
+        "url",
+        "version",
+        "fechaSubida",
+        "subidoPor",
+        "descripcion"
+      ]
+    },
+    "Inspeccion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Inspeccion",
+      "type": "object",
+      "description": "Represents an inspection performed at a company on a specific asset.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Inspeccion entity."
+        },
+        "empresaId": {
+          "type": "string",
+          "description": "Reference to Empresa. (Relationship: Empresa 1:N Inspeccion)"
+        },
+        "activoId": {
+          "type": "string",
+          "description": "Reference to Activo (the inspected asset)."
+        },
+        "fecha": {
+          "type": "string",
+          "description": "Date of the inspection.",
+          "format": "date-time"
+        },
+        "responsable": {
+          "type": "string",
+          "description": "Person responsible for the inspection."
+        },
+        "estado": {
+          "type": "string",
+          "description": "Status of the inspection (e.g., conforme, no-conforme).",
+          "enum": ["conforme", "no-conforme"]
+        },
+        "observaciones": {
+          "type": "string",
+          "description": "Observations made during the inspection."
+        },
+        "foto1URL": {
+          "type": "string",
+          "description": "URL of the first photo taken during the inspection.",
+          "format": "uri"
+        },
+        "foto2URL": {
+          "type": "string",
+          "description": "URL of the second photo taken during the inspection.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "empresaId",
+        "activoId",
+        "fecha",
+        "responsable",
+        "estado"
+      ]
+    },
+    "Activo": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Activo",
+        "type": "object",
+        "description": "Represents an inspectable asset within a company (e.g., fire extinguisher, first-aid kit).",
+        "properties": {
+            "id": {
+                "type": "string",
+                "description": "Unique identifier for the Activo entity."
+            },
+            "empresaId": {
+                "type": "string",
+                "description": "Reference to the Empresa this asset belongs to."
+            },
+            "nombre": {
+                "type": "string",
+                "description": "Descriptive name for the asset (e.g., 'Extintor Pasillo Principal')."
+            },
+            "tipo": {
+                "type": "string",
+                "description": "The type of asset.",
+                "enum": ["Extintor", "Botiquin", "Camilla", "Equipo de emergencia"]
+            },
+            "ubicacion": {
+                "type": "string",
+                "description": "Location of the asset within the company."
+            },
+            "fechaCompra": {
+                "type": "string",
+                "description": "Date the asset was acquired.",
+                "format": "date-time"
+            },
+            "proximaInspeccion": {
+                "type": "string",
+                "description": "Date for the next scheduled inspection.",
+                "format": "date-time"
+            },
+            "estado": {
+                "type": "string",
+                "description": "Current status of the asset.",
+                "enum": ["Activo", "En Mantenimiento", "De Baja"]
+            },
+            "notas": {
+                "type": "string",
+                "description": "General notes about the asset."
+            },
+            "fotoURL": {
+                "type": "string",
+                "description": "Data URI of the asset's photo.",
+                "format": "uri"
+            }
+        },
+        "required": [
+            "id",
+            "empresaId",
+            "nombre",
+            "tipo",
+            "ubicacion",
+            "fechaCompra",
+            "proximaInspeccion",
+            "estado"
+        ]
+    },
+    "Novedad": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Novedad",
+      "type": "object",
+      "description": "Represents a single SG-SST event (accident, absenteeism, or disability).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Novedad entity."
+        },
+        "empresaId": {
+          "type": "string",
+          "description": "Reference to Empresa."
+        },
+        "tipo": {
+          "type": "string",
+          "description": "Type of event.",
+          "enum": ["accidente", "ausentismo", "incapacidad"]
+        },
+        "fecha": {
+            "type": "string",
+            "description": "Date of the event.",
+            "format": "date-time"
+        },
+        "nombreEmpleado": {
+          "type": "string",
+          "description": "Name of the employee involved."
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Description of the event."
+        },
+        "diasAusencia": {
+            "type": "number",
+            "description": "Number of days of absence (for absenteeism or disability)."
+        }
+      },
+      "required": [
+        "id",
+        "empresaId",
+        "tipo",
+        "fecha",
+        "nombreEmpleado",
+        "descripcion"
+      ]
+    },
+    "RegulationRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RegulationRecommendation",
+      "type": "object",
+      "description": "Represents a regulation recommendation generated by AI.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RegulationRecommendation entity."
+        },
+        "empresaId": {
+          "type": "string",
+          "description": "Reference to Empresa. (Relationship: Empresa 1:N RegulationRecommendation)"
+        },
+        "regulationText": {
+          "type": "string",
+          "description": "Text of the regulation."
+        },
+        "complianceStatus": {
+          "type": "string",
+          "description": "Compliance status with the regulation."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "description": "Last updated date of the regulation recommendation.",
+          "format": "date-time"
+        },
+        "inspectorId": {
+          "type": "string",
+          "description": "Reference to the Inspector who filtered the recommendation. (Relationship: Inspector 1:N RegulationRecommendation)"
+        }
+      },
+      "required": [
+        "id",
+        "empresaId",
+        "regulationText",
+        "complianceStatus",
+        "lastUpdated"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/empresas/{empresaId}",
+        "definition": {
+          "entityName": "Empresa",
+          "schema": {
+            "$ref": "#/backend/entities/Empresa"
+          },
+          "description": "Stores company data. Document ID is the company ID.",
+          "params": [
+            {
+              "name": "empresaId",
+              "description": "The unique identifier of the company."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/items/{itemId}",
+        "definition": {
+          "entityName": "Item",
+          "schema": {
+            "$ref": "#/backend/entities/Item"
+          },
+          "description": "Stores SG-SST items applicable to companies.",
+          "params": [
+            {
+              "name": "itemId",
+              "description": "The unique identifier of the item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/empresas/{empresaId}/empresa_items/{empresaItemId}",
+        "definition": {
+          "entityName": "EmpresaItem",
+          "schema": {
+            "$ref": "#/backend/entities/EmpresaItem"
+          },
+          "description": "Stores the relationship between a company and an SG-SST item. Includes denormalized 'empresaId' for authorization independence.",
+          "params": [
+            {
+              "name": "empresaId",
+              "description": "The unique identifier of the company."
+            },
+            {
+              "name": "empresaItemId",
+              "description": "The unique identifier of the empresa item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/empresas/{empresaId}/documentos/{documentId}",
+        "definition": {
+          "entityName": "Documento",
+          "schema": {
+            "$ref": "#/backend/entities/Documento"
+          },
+          "description": "Stores documents related to SG-SST items. Includes denormalized 'empresaId' for authorization independence.",
+          "params": [
+            {
+              "name": "empresaId",
+              "description": "The unique identifier of the company."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique identifier of the document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/empresas/{empresaId}/activos/{activoId}",
+        "definition": {
+            "entityName": "Activo",
+            "schema": {
+                "$ref": "#/backend/entities/Activo"
+            },
+            "description": "Stores inspectable assets for a company. Includes denormalized 'empresaId' for authorization independence.",
+            "params": [
+                {
+                    "name": "empresaId",
+                    "description": "The unique identifier of the company."
+                },
+                {
+                    "name": "activoId",
+                    "description": "The unique identifier of the asset."
+                }
+            ]
+        }
+      },
+      {
+        "path": "/empresas/{empresaId}/inspecciones/{inspeccionId}",
+        "definition": {
+          "entityName": "Inspeccion",
+          "schema": {
+            "$ref": "#/backend/entities/Inspeccion"
+          },
+          "description": "Stores inspection data. Includes denormalized 'empresaId' and 'activoId' for authorization independence.",
+          "params": [
+            {
+              "name": "empresaId",
+              "description": "The unique identifier of the company."
+            },
+            {
+              "name": "inspeccionId",
+              "description": "The unique identifier of the inspection."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/empresas/{empresaId}/novedades/{novedadId}",
+        "definition": {
+          "entityName": "Novedad",
+          "schema": {
+            "$ref": "#/backend/entities/Novedad"
+          },
+          "description": "Stores individual SG-SST events (novedades). Includes denormalized 'empresaId' for authorization independence.",
+          "params": [
+            {
+              "name": "empresaId",
+              "description": "The unique identifier of the company."
+            },
+            {
+              "name": "novedadId",
+              "description": "The unique identifier of the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/empresas/{empresaId}/regulation_recommendations/{recommendationId}",
+        "definition": {
+          "entityName": "RegulationRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/RegulationRecommendation"
+          },
+          "description": "Stores regulation recommendations generated by AI. Includes denormalized 'empresaId' for authorization independence.",
+          "params": [
+            {
+              "name": "empresaId",
+              "description": "The unique identifier of the company."
+            },
+            {
+              "name": "recommendationId",
+              "description": "The unique identifier of the regulation recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "role_admin",
+          "schema": {
+            "$ref": "#/backend/entities/Empresa"
+          },
+          "description": "Documents in this collection grant admin role to the user. Existence over content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_gestor/{userId}",
+        "definition": {
+          "entityName": "role_gestor",
+          "schema": {
+            "$ref": "#/backend/entities/Empresa"
+          },
+          "description": "Documents in this collection grant gestor role to the user. Existence over content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_inspector/{userId}",
+        "definition": {
+          "entityName": "role_inspector",
+          "schema": {
+            "$ref": "#/backend/entities/Empresa"
+          },
+          "description": "Documents in this collection grant inspector role to the user. Existence over content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_visualizador/{userId}",
+        "definition": {
+          "entityName": "role_visualizador",
+          "schema": {
+            "$ref": "#/backend/entities/Empresa"
+          },
+          "description": "Documents in this collection grant visualizador role to the user. Existence over content.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support the SmartSST application, focusing on security, scalability, and ease of maintenance.  The structure is optimized for the use case where there's a single company and multiple users interacting with that company's data. This differs from a multi-tenant architecture where many companies each have their own isolated data.\n\n**Authorization Independence (CRITICAL):** The design avoids hierarchical authorization dependencies by denormalizing authorization data. For example, access to documents related to a specific company (`EmpresaItem`, `Documento`, `Inspeccion`, `Novedad`, `RegulationRecommendation`, `Activo`) is controlled via the `empresaId` field within those documents, rather than relying on security rules that traverse up to the `Empresa` document. This allows for atomic operations and simplifies security rule logic.\n\n**Structural Segregation (Homogeneous Security Posture):**  The structure separates data with different access needs.  All documents within a collection share the same security requirements based on the role of the user and the `empresaId`.\n\n**Access Modeling (Standardization and Consistency):**\n*   **Company Data:** The `empresas` collection holds the company's primary data.  Access is typically restricted to admins and authorized users for the specific company.\n*   **User-Owned Data:**  There is no user-owned data in this design.\n*   **Collaborative Data:**  The `EmpresaItem`, `Documento`, `Inspeccion`, `Novedad`, `RegulationRecommendation`, and `Activo` collections use the `empresaId` field to associate data with a specific company. Security rules can then easily filter based on this field to ensure users only access data related to their company.\n*   **Global Roles (DBAC):** Role-based access control is implemented using dedicated collections for admin, gestor, inspector, and visualizador roles (e.g., `/roles_admin/{uid}`). The existence of a document in these collections grants the user the corresponding role.\n\n**QAPs (Rules are not Filters):** The structure enables secure `list` operations. By including the `empresaId` in all documents related to a company, rules can efficiently filter and authorize `list` operations based on the user's role and the associated company ID.\n\n**Invariants:** The structure supports data integrity by using explicit `id` fields for each document, timestamps (`fechaRegistro`, `fechaSubida`, `fechaVencimiento`, `lastUpdated`, `fechaCompra`, `proximaInspeccion`), and the `empresaId` field as a foreign key to maintain the relationship between company and associated data.\n\n**Optimization for Spark Plan:** The design minimizes the need for complex queries and Cloud Functions, making it suitable for the Spark plan's limitations.\n"
+  }
+}

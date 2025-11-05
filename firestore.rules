@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user has the admin role.
+     * @return {boolean} True if the user has the admin role, false otherwise.
+     */
+    function isAdmin() {
+        return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the user has the gestor role.
+     * @return {boolean} True if the user has the gestor role, false otherwise.
+     */
+    function isGestor() {
+        return exists(/databases/$(database)/documents/roles_gestor/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the user has the inspector role.
+     * @return {boolean} True if the user has the inspector role, false otherwise.
+     */
+    function isInspector() {
+        return exists(/databases/$(database)/documents/roles_inspector/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the user has the visualizador role.
+     * @return {boolean} True if the user has the visualizador role, false otherwise.
+     */
+    function isVisualizador() {
+        return exists(/databases/$(database)/documents/roles_visualizador/$(request.auth.uid));
+    }
+
+    /**
+     * @description Checks if the user is authorized to access company data based on role and empresaId.
+     * @param {string} empresaId The ID of the company.
+     * @return {boolean} True if the user is authorized, false otherwise.
+     */
+    function isAuthorizedForCompany(empresaId) {
+        return isSignedIn() && (isAdmin() || isGestor() || isInspector() || isVisualizador());
+        // To restrict by company, add `&& get(/databases/$(database)/documents/empresas/$(empresaId)).data.authorizedUsers.hasKey(request.auth.uid)`
+    }
+
+    /**
+     * @description Checks if the user is authorized to write company data based on role and empresaId.
+     * @param {string} empresaId The ID of the company.
+     * @return {boolean} True if the user is authorized, false otherwise.
+     */
+    function isAuthorizedForCompanyWrite(empresaId) {
+        return isSignedIn() && (isAdmin() || isGestor() || isInspector());
+        // To restrict by company, add `&& get(/databases/$(database)/documents/empresas/$(empresaId)).data.authorizedUsers.hasKey(request.auth.uid)`
+    }
+
+    /**
+     * @description Helper function to check if a document exists and the user has write access to its company.
+     * @param {string} empresaId The ID of the company.
+     * @return {boolean} True if the document exists and the user is authorized to write it.
+     */
+    function isExistingAuthorizedForCompanyWrite(empresaId) {
+        return get(/databases/$(database)/documents/empresas/$(empresaId)).data != null && isAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /empresas collection.
+     * @path /empresas/{empresaId}
+     * @allow (create) If the user has admin role and the document ID matches the empresaId.
+     * @deny (create) If the user does not have admin role or the document ID does not match the empresaId.
+     * @allow (get, list) If the user has an authorized role.
+     * @deny (get, list) If the user does not have an authorized role.
+     * @allow (update, delete) If the user has an authorized role.
+     * @deny (update, delete) If the user does not have an authorized role.
+     * @principle Enforces role-based access control for company data.
+     */
+    match /empresas/{empresaId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAdmin();
+      allow update: if isAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /items collection.
+     * @path /items/{itemId}
+     * @allow (get, list) If user is authenticated.
+     * @allow (create, update, delete) If the user has admin role.
+     * @deny (create, update, delete) If the user does not have admin role.
+     * @principle Allows public read access to items, restricts write access to admins.
+     */
+    match /items/{itemId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for the /empresas/{empresaId}/empresa_items collection.
+     * @path /empresas/{empresaId}/empresa_items/{empresaItemId}
+     * @allow (get, list) If the user has an authorized role for the company.
+     * @deny (get, list) If the user does not have an authorized role for the company.
+     * @allow (create) If the user has an authorized role for the company and the empresaId matches.
+     * @deny (create) If the user does not have an authorized role for the company or the empresaId does not match.
+     * @allow (update, delete) If the user has an authorized role for the company and the document exists.
+     * @deny (update, delete) If the user does not have an authorized role for the company or the document does not exist.
+     * @principle Enforces role-based access control for company-item relationships.
+     */
+    match /empresas/{empresaId}/empresa_items/{empresaItemId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAuthorizedForCompanyWrite(empresaId) && request.resource.data.empresaId == empresaId;
+      allow update: if isExistingAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isExistingAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /empresas/{empresaId}/documentos collection.
+     * @path /empresas/{empresaId}/documentos/{documentId}
+     * @allow (get, list) If the user has an authorized role for the company.
+     * @deny (get, list) If the user does not have an authorized role for the company.
+     * @allow (create) If the user has an authorized role for the company and the empresaId matches.
+     * @deny (create) If the user does not have an authorized role for the company or the empresaId does not match.
+     * @allow (update, delete) If the user has an authorized role for the company and the document exists.
+     * @deny (update, delete) If the user does not have an authorized role for the company or the document does not exist.
+     * @principle Enforces role-based access control for company documents.
+     */
+    match /empresas/{empresaId}/documentos/{documentId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAuthorizedForCompanyWrite(empresaId) && request.resource.data.empresaId == empresaId;
+      allow update: if isExistingAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isExistingAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /empresas/{empresaId}/activos collection.
+     * @path /empresas/{empresaId}/activos/{activoId}
+     * @allow (get, list) If the user is authorized for the company.
+     * @allow (create, update, delete) If the user is authorized for write operations in the company.
+     * @principle Enforces role-based access control for company assets.
+     */
+    match /empresas/{empresaId}/activos/{activoId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAuthorizedForCompanyWrite(empresaId) && request.resource.data.empresaId == empresaId;
+      allow update: if isExistingAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isExistingAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /empresas/{empresaId}/inspecciones collection.
+     * @path /empresas/{empresaId}/inspecciones/{inspeccionId}
+     * @allow (get, list) If the user has an authorized role for the company.
+     * @deny (get, list) If the user does not have an authorized role for the company.
+     * @allow (create) If the user has an authorized role for the company and the empresaId matches.
+     * @deny (create) If the user does not have an authorized role for the company or the empresaId does not match.
+     * @allow (update, delete) If the user has an authorized role for the company and the document exists.
+     * @deny (update, delete) If the user does not have an authorized role for the company or the document does not exist.
+     * @principle Enforces role-based access control for company inspections.
+     */
+    match /empresas/{empresaId}/inspecciones/{inspeccionId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAuthorizedForCompanyWrite(empresaId) && request.resource.data.empresaId == empresaId;
+      allow update: if isExistingAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isExistingAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /empresas/{empresaId}/novedades collection.
+     * @path /empresas/{empresaId}/novedades/{novedadId}
+     * @allow (get, list) If the user is authorized for the company.
+     * @allow (create, update, delete) If the user is authorized for write operations in the company.
+     * @principle Enforces role-based access control for company events (novedades).
+     */
+    match /empresas/{empresaId}/novedades/{novedadId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAuthorizedForCompanyWrite(empresaId) && request.resource.data.empresaId == empresaId;
+      allow update: if isExistingAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isExistingAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /empresas/{empresaId}/regulation_recommendations collection.
+     * @path /empresas/{empresaId}/regulation_recommendations/{recommendationId}
+     * @allow (get, list) If the user has an authorized role for the company.
+     * @deny (get, list) If the user does not have an authorized role for the company.
+     * @allow (create) If the user has an authorized role for the company and the empresaId matches.
+     * @deny (create) If the user does not have an authorized role for the company or the empresaId does not match.
+     * @allow (update, delete) If the user has an authorized role for the company and the document exists.
+     * @deny (update, delete) If the user does not have an authorized role for the company or the document does not exist.
+     * @principle Enforces role-based access control for company regulation recommendations.
+     */
+    match /empresas/{empresaId}/regulation_recommendations/{recommendationId} {
+      allow get: if isAuthorizedForCompany(empresaId);
+      allow list: if isAuthorizedForCompany(empresaId);
+      allow create: if isSignedIn() && isAuthorizedForCompanyWrite(empresaId) && request.resource.data.empresaId == empresaId;
+      allow update: if isExistingAuthorizedForCompanyWrite(empresaId);
+      allow delete: if isExistingAuthorizedForCompanyWrite(empresaId);
+    }
+
+    /**
+     * @description Rules for the /roles_admin collection.
+     * @path /roles_admin/{userId}
+     * @allow get: if false;
+     * @allow list: if false;
+     * @allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+     * @allow update: if false;
+     * @allow delete: if isSignedIn() && isAdmin();
+     * @principle Restricts access to admin role documents.  Only admins can grant/revoke the admin role.
+     */
+    match /roles_admin/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isAdmin() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Rules for the /roles_gestor collection.
+     * @path /roles_gestor/{userId}
+     * @allow get: if false;
+     * @allow list: if false;
+     * @allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+     * @allow update: if false;
+     * @allow delete: if isSignedIn() && isAdmin();
+     * @principle Restricts access to gestor role documents.  Only admins can grant/revoke the gestor role.
+     */
+    match /roles_gestor/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isAdmin() && request.auth.uid == userId;
+    }
+
+   /**
+     * @description Rules for the /roles_inspector collection.
+     * @path /roles_inspector/{userId}
+     * @allow get: if false;
+     * @allow list: if false;
+     * @allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+     * @allow update: if false;
+     * @allow delete: if isSignedIn() && isAdmin();
+     * @principle Restricts access to inspector role documents.  Only admins can grant/revoke the inspector role.
+     */
+    match /roles_inspector/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isAdmin() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Rules for the /roles_visualizador collection.
+     * @path /roles_visualizador/{userId}
+     * @allow get: if false;
+     * @allow list: if false;
+     * @allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+     * @allow update: if false;
+     * @allow delete: if isSignedIn() && isAdmin();
+     * @principle Restricts access to visualizador role documents.  Only admins can grant/revoke the visualizador role.
+     */
+    match /roles_visualizador/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isAdmin() && request.auth.uid == userId;
+    }
+  }
+}

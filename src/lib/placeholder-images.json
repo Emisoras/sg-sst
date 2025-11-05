@@ -1,0 +1,16 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "A safety manager in a professional setting reviewing documents, representing occupational health and safety management services.",
+      "imageUrl": "https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvY2N1cGF0aW9uYWwlMjBzYWZldHklMjBtYW5hZ2VtZW50fGVufDB8fHx8MTc2MTE4OTgzNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "occupational safety management"
+    },
+    {
+      "id": "why-us-image",
+      "description": "A team of professionals in a meeting, suggesting collaboration and expertise.",
+      "imageUrl": "https://images.unsplash.com/photo-1517048676732-d65bc937f952?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzYWZldHklMjBtZWV0aW5nfGVufDB8fHx8MTc2MTE5MjIzNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "safety meeting professionals"
+    }
+  ]
+}
